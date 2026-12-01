@@ -2,7 +2,7 @@ mod days;
 use clap::Parser;
 use std::println;
 
-use days::{day1, day10, day2, day3, day4, day5, day6, day7, day8, day9};
+use days::{day1, day10, day11, day12, day2, day3, day4, day5, day6, day7, day8, day9};
 
 #[derive(Parser, Debug)]
 struct Args {
@@ -16,7 +16,6 @@ struct Args {
 
 fn main() {
     let args = Args::parse();
-
     match args.day {
         Some(day) => solve_day(day),
         None => solve_all(),
@@ -24,10 +23,7 @@ fn main() {
 }
 
 fn solve_all() {
-    let first: u8 = 1;
-    let last: u8 = 10;
-
-    for day in first..=last {
+    for day in 1..=12 {
         solve_day(day);
     }
 }
@@ -44,6 +40,8 @@ fn solve_day(day: u8) {
         8 => day8::solve(),
         9 => day9::solve(),
         10 => day10::solve(),
-        _ => println!("Invalid day. Please provide a day between 1 and 10."),
+        11 => day11::solve(),
+        12 => day12::solve(),
+        _ => println!("Invalid day. Please provide a day between 1 and 12."),
     }
 }
