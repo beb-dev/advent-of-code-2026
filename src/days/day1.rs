@@ -8,7 +8,7 @@ pub fn solve() {
 }
 
 fn part1() {
-    let mut id_map: HashMap<u32, usize> = HashMap::new();
+    let mut id_map: HashMap<u32, u32> = HashMap::new();
     let numbers: Vec<u32> = INPUT
         .lines()
         .map(|number| number.parse::<u32>().unwrap())
@@ -18,7 +18,7 @@ fn part1() {
         *id_map.entry(n).or_default() += 1;
     }
 
-    let mut containers: Vec<(u32, usize)> = id_map.into_iter().collect();
+    let mut containers: Vec<(u32, u32)> = id_map.into_iter().collect();
 
     containers.sort_by(|(_, a), (_, b)| b.cmp(a));
 
@@ -31,7 +31,7 @@ fn part1() {
 }
 
 fn part2() {
-    let mut id_map: HashMap<u32, usize> = HashMap::new();
+    let mut id_map: HashMap<u32, u32> = HashMap::new();
     let numbers: Vec<u32> = INPUT
         .lines()
         .map(|number| number.parse::<u32>().unwrap())
@@ -41,7 +41,7 @@ fn part2() {
         *id_map.entry(n).or_default() += 1;
     }
 
-    let mut containers: Vec<(u32, usize)> = id_map.into_iter().collect();
+    let mut containers: Vec<(u32, u32)> = id_map.into_iter().collect();
 
     containers.sort_by(|(_, a), (_, b)| a.cmp(b));
 
