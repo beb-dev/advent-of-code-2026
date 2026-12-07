@@ -1,14 +1,13 @@
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
-// const INPUT: &str = include_str!("../../input/day5.txt");
-const INPUT: &str = include_str!("../../input/day5_test.txt");
+const INPUT: &str = include_str!("../../input/day5.txt");
 
-#[derive(Debug)]
+#[derive(Debug, Eq, Hash, PartialEq)]
 enum Button {
-    Append(i32),
-    Multiply(i32),
-    Divide(i32),
-    Replace(i32, i32),
+    Append(i64),
+    Multiply(i64),
+    Divide(i64),
+    Replace(i64, i64),
     Octal,
     BKSP,
 }
@@ -19,102 +18,116 @@ pub fn solve() {
 }
 
 fn part1() {
-    // assert!(append(10, 1) == 101);
-    // assert!(multiply(10, 2) == 20);
-    // assert!(multiply(50, 2) == 100);
-    // assert!(divide(10, 2) == 5);
-    // assert!(divide(11, 2) == 5);
-    // assert!(replace(101, 1, 8) == 808);
-    // assert!(replace(101, 1, 1) == 101);
-    // assert!(oct(123) == 173);
-    // assert!(oct(173) == 255);
-    // assert!(bksp(0) == 0);
-    // assert!(bksp(3) == 0);
-    // assert!(bksp(9) == 0);
-    // assert!(bksp(26) == 2);
-    // assert!(bksp(226) == 22);
-    // assert!(bksp(2126) == 212);
+    let buttons: Vec<Button> = parse_buttons();
+    let mut numbers: HashSet<i64> = HashSet::with_capacity(1024);
 
-    // let buttons = parse_buttons();
-    // let mut numbers: HashSet<i64> = HashSet::with_capacity(1024); 
+    for button1 in buttons.iter() {
+        let num1 = press(0, &button1);
+        numbers.insert(num1);
 
+        for button2 in buttons.iter() {
+            let num2 = press(num1, &button2);
+            numbers.insert(num2);
 
-    // let sums: i64 = numbers.iter().sum();
+            for button3 in buttons.iter() {
+                let num3 = press(num2, &button3);
+                numbers.insert(num3);
+            }
+        }
+    }
 
-    // println!("Day 5 Part 1: {}", sums);
+    let sums: i64 = numbers.iter().sum();
+
+    println!("Day 5 Part 1: {}", sums);
 }
 
 fn part2() {
-    println!("Day 5 Part 2:")
+    let buttons: Vec<Button> = parse_buttons();
+    let mut numbers: HashSet<i64> = HashSet::with_capacity(1024);
+    let mut cache: HashSet<(i64, &Button)> = HashSet::with_capacity(2 ^ 20);
+    let mut press_queue: VecDeque<(i64, &Button)> = VecDeque::with_capacity(2 ^ 20);
+
+    for button in buttons.iter() {
+        press_queue.push_back((0, &button));
+    }
+
+    while let Some((num, button)) = press_queue.pop_front() {
+        if cache.contains(&(num, &button)) {
+            continue;
+        }
+
+        let mut next_num = press(num, &button);
+
+        if next_num > 9999 {
+            next_num = num;
+        }
+
+        numbers.insert(next_num);
+        cache.insert((num, &button));
+
+        for next_button in buttons.iter() {
+            press_queue.push_back((next_num, &next_button));
+        }
+    }
+
+    let sums: i64 = numbers.iter().sum();
+
+    println!("Day 5 Part 2: {}", sums);
 }
 
-fn press_button(num: i32, button: Button) -> i32 {
+fn press(num: i64, button: &Button) -> i64 {
     match button {
-        Button::Append(a) => append(num, a),
-        Button::Multiply(a) => multiply(num, a),
-        Button::Divide(a) => divide(num, a),
-        Button::Replace(from, to) => replace(num, from, to),
+        Button::Append(a) => append(num, *a),
+        Button::Multiply(a) => multiply(num, *a),
+        Button::Divide(a) => divide(num, *a),
+        Button::Replace(from, to) => replace(num, *from, *to),
         Button::Octal => oct(num),
         Button::BKSP => bksp(num),
     }
 }
 
-fn append(num: i32, append_value: i32) -> i32 {
+fn append(num: i64, append_value: i64) -> i64 {
     if num == 0 {
         return append_value;
     }
     return multiply(num, 10) + append_value;
 }
 
-fn multiply(a: i32, b: i32) -> i32 {
+fn multiply(a: i64, b: i64) -> i64 {
     return a * b;
-} 
+}
 
-fn divide(a: i32, b: i32) -> i32 {
+fn divide(a: i64, b: i64) -> i64 {
     if b == 0 {
         panic!("Cannot divide by zero!");
     }
-    return (a as f32 / b as f32).floor() as i32;
-} 
-
-
-fn replace(num: i32, from: i32, to: i32) -> i32 {
-    if from == to {
-        return num;
-    }
-
-    let mut n = num;
-    let mut result = 0;
-    let mut mult = 1;
-
-    while n > 0 {
-        let digit = n % 10;
-        if digit == from {
-            result += to * mult;
-        }
-        mult *= 10;
-        n /= 10;
-    }
-
-    return result;
+    return (a as f32 / b as f32).floor() as i64;
 }
 
-fn oct(num: i32) -> i32 {
+fn replace(num: i64, from: i64, to: i64) -> i64 {
+    // Slow, should lookup how to replace without using string
+    let old = num.to_string();
+    let new = old.replace(&from.to_string(), &to.to_string());
+    return new.parse::<i64>().unwrap();
+}
+
+fn oct(num: i64) -> i64 {
+    // Slow, should lookup how to convert without using string
     return format!("{:o}", num).parse().unwrap();
 }
 
-fn bksp(num: i32) -> i32 {
+fn bksp(num: i64) -> i64 {
     return divide(num, 10);
 }
 
 fn parse_buttons() -> Vec<Button> {
     INPUT
         .split_whitespace()
-        .map(|button|{
-            let nums: Vec<i32> = button
+        .map(|button| {
+            let nums: Vec<i64> = button
                 .chars()
                 .filter(|c| c.is_digit(10))
-                .map(|n| n.to_digit(10).unwrap() as i32)
+                .map(|n| n.to_digit(10).unwrap() as i64)
                 .collect();
 
             match button {
@@ -125,7 +138,6 @@ fn parse_buttons() -> Vec<Button> {
                 s if s.contains("bksp") => Button::BKSP,
                 _ => Button::Append(nums[0]),
             }
-
         })
         .collect()
 }
