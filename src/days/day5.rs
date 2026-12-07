@@ -2,12 +2,12 @@ use std::collections::{HashSet, VecDeque};
 
 const INPUT: &str = include_str!("../../input/day5.txt");
 
-#[derive(Debug, Eq, Hash, PartialEq)]
+#[derive(Debug)]
 enum Button {
-    Append(i64),
-    Multiply(i64),
-    Divide(i64),
-    Replace(i64, i64),
+    Append(i32),
+    Multiply(i32),
+    Divide(i32),
+    Replace(i32, i32),
     Octal,
     BKSP,
 }
@@ -19,8 +19,8 @@ pub fn solve() {
 
 fn part1() {
     let buttons: Vec<Button> = parse_buttons();
-    let mut numbers: HashSet<i64> = HashSet::with_capacity(1024);
-    let mut press_queue: VecDeque<(usize, i64)> = VecDeque::with_capacity(2 ^ 20);
+    let mut numbers: HashSet<i32> = HashSet::with_capacity(1024);
+    let mut press_queue: VecDeque<(usize, i32)> = VecDeque::with_capacity(2 ^ 20);
 
     press_queue.push_back((0, 0));
 
@@ -36,15 +36,15 @@ fn part1() {
         }
     }
 
-    let sums: i64 = numbers.iter().sum();
+    let sums: i32 = numbers.iter().sum();
 
     println!("Day 5 Part 1: {}", sums);
 }
 
 fn part2() {
     let buttons: Vec<Button> = parse_buttons();
-    let mut numbers: HashSet<i64> = HashSet::with_capacity(1024);
-    let mut press_queue: VecDeque<(usize, i64)> = VecDeque::with_capacity(2 ^ 20);
+    let mut numbers: HashSet<i32> = HashSet::with_capacity(1024);
+    let mut press_queue: VecDeque<(usize, i32)> = VecDeque::with_capacity(2 ^ 20);
 
     press_queue.push_back((0, 0));
 
@@ -58,12 +58,12 @@ fn part2() {
         }
     }
 
-    let sums: i64 = numbers.iter().sum();
+    let sums: i32 = numbers.iter().sum();
 
     println!("Day 5 Part 2: {}", sums);
 }
 
-fn press(num: i64, button: &Button) -> i64 {
+fn press(num: i32, button: &Button) -> i32 {
     match button {
         Button::Append(a) => append(num, *a),
         Button::Multiply(a) => multiply(num, *a),
@@ -74,25 +74,19 @@ fn press(num: i64, button: &Button) -> i64 {
     }
 }
 
-fn append(num: i64, append_value: i64) -> i64 {
-    if num == 0 {
-        return append_value;
-    }
-    return multiply(num, 10) + append_value;
+fn append(num: i32, append_value: i32) -> i32 {
+    return (num * 10) + append_value;
 }
 
-fn multiply(a: i64, b: i64) -> i64 {
+fn multiply(a: i32, b: i32) -> i32 {
     return a * b;
 }
 
-fn divide(a: i64, b: i64) -> i64 {
-    if b == 0 {
-        panic!("Cannot divide by zero!");
-    }
-    return (a as f32 / b as f32).floor() as i64;
+fn divide(a: i32, b: i32) -> i32 {
+    return a / b;
 }
 
-fn replace(num: i64, from: i64, to: i64) -> i64 {
+fn replace(num: i32, from: i32, to: i32) -> i32 {
     // Slow, should lookup how to replace without using string
     return format!("{}", num)
         .replace(&from.to_string(), &to.to_string())
@@ -100,12 +94,12 @@ fn replace(num: i64, from: i64, to: i64) -> i64 {
         .unwrap();
 }
 
-fn oct(num: i64) -> i64 {
+fn oct(num: i32) -> i32 {
     // Slow, should lookup how to convert without using string
     return format!("{:o}", num).parse().unwrap();
 }
 
-fn bksp(num: i64) -> i64 {
+fn bksp(num: i32) -> i32 {
     return divide(num, 10);
 }
 
@@ -113,10 +107,10 @@ fn parse_buttons() -> Vec<Button> {
     INPUT
         .split_whitespace()
         .map(|button| {
-            let nums: Vec<i64> = button
+            let nums: Vec<i32> = button
                 .chars()
                 .filter(|c| c.is_digit(10))
-                .map(|n| n.to_digit(10).unwrap() as i64)
+                .map(|n| n.to_digit(10).unwrap() as i32)
                 .collect();
 
             match button {
