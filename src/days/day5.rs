@@ -43,7 +43,7 @@ fn part1() {
 
 fn part2() {
     let buttons: Vec<Button> = parse_buttons();
-    let mut numbers: HashSet<i32> = HashSet::with_capacity(1024);
+    let mut numbers: HashSet<i32> = HashSet::with_capacity(2 ^ 14);
     let mut press_queue: VecDeque<(usize, i32)> = VecDeque::with_capacity(2 ^ 20);
 
     press_queue.push_back((0, 0));
