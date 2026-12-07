@@ -20,18 +20,18 @@ pub fn solve() {
 fn part1() {
     let buttons: Vec<Button> = parse_buttons();
     let mut numbers: HashSet<i64> = HashSet::with_capacity(1024);
+    let mut press_queue: VecDeque<(usize, i64)> = VecDeque::with_capacity(2 ^ 20);
 
-    for button1 in buttons.iter() {
-        let num1 = press(0, &button1);
-        numbers.insert(num1);
+    press_queue.push_back((0, 0));
 
-        for button2 in buttons.iter() {
-            let num2 = press(num1, &button2);
-            numbers.insert(num2);
+    while let Some((press_count, num)) = press_queue.pop_front() {
+        if press_count < 3 {
+            for button in buttons.iter() {
+                let next_num = press(num, &button);
 
-            for button3 in buttons.iter() {
-                let num3 = press(num2, &button3);
-                numbers.insert(num3);
+                if next_num < 10000 && numbers.insert(next_num) {
+                    press_queue.push_back((press_count + 1, next_num));
+                }
             }
         }
     }
@@ -44,29 +44,17 @@ fn part1() {
 fn part2() {
     let buttons: Vec<Button> = parse_buttons();
     let mut numbers: HashSet<i64> = HashSet::with_capacity(1024);
-    let mut cache: HashSet<(i64, &Button)> = HashSet::with_capacity(2 ^ 20);
-    let mut press_queue: VecDeque<(i64, &Button)> = VecDeque::with_capacity(2 ^ 20);
+    let mut press_queue: VecDeque<(usize, i64)> = VecDeque::with_capacity(2 ^ 20);
 
-    for button in buttons.iter() {
-        press_queue.push_back((0, &button));
-    }
+    press_queue.push_back((0, 0));
 
-    while let Some((num, button)) = press_queue.pop_front() {
-        if cache.contains(&(num, &button)) {
-            continue;
-        }
+    while let Some((press_count, num)) = press_queue.pop_front() {
+        for button in buttons.iter() {
+            let next_num = press(num, &button);
 
-        let mut next_num = press(num, &button);
-
-        if next_num > 9999 {
-            next_num = num;
-        }
-
-        numbers.insert(next_num);
-        cache.insert((num, &button));
-
-        for next_button in buttons.iter() {
-            press_queue.push_back((next_num, &next_button));
+            if next_num < 10000 && numbers.insert(next_num) {
+                press_queue.push_back((press_count + 1, next_num));
+            }
         }
     }
 
@@ -106,9 +94,10 @@ fn divide(a: i64, b: i64) -> i64 {
 
 fn replace(num: i64, from: i64, to: i64) -> i64 {
     // Slow, should lookup how to replace without using string
-    let old = num.to_string();
-    let new = old.replace(&from.to_string(), &to.to_string());
-    return new.parse::<i64>().unwrap();
+    return format!("{}", num)
+        .replace(&from.to_string(), &to.to_string())
+        .parse()
+        .unwrap();
 }
 
 fn oct(num: i64) -> i64 {
