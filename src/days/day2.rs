@@ -8,74 +8,70 @@ pub fn solve() {
 }
 
 fn part1() {
-    let mut cmds: Vec<char> = vec!['r'];
+    let pattern = ['r', 'o', 'y', 'g', 'b', 'v'];
+    let pattern_length = pattern.len();
 
-    let iter = INPUT.lines().flat_map(|line| line.chars()).map(|c| c);
-    cmds.extend(iter);
+    let char_to_index_map: HashMap<char, usize> = pattern
+        .into_iter()
+        .enumerate()
+        .map(|(index, c)| (c, index))
+        .collect();
 
-    let mut distance_map: HashMap<(char, char), usize> = HashMap::new();
+    let mut distance = 0;
+    let mut last_index = 0;
 
-    let waypoints: Vec<char> = "roygbvroygbvroygbv".chars().collect();
+    INPUT.lines().flat_map(|line| line.chars()).for_each(|c| {
+        let index = *char_to_index_map.get(&c).unwrap();
 
-    for i in 0..=6 {
-        let start = i + 1;
-        let end = i + 6;
-        for j in start..=end {
-            let wp1 = waypoints[i];
-            let wp2 = waypoints[j];
-            distance_map.insert((wp1, wp2), j - i);
-            //println!("({}, {}) -> {}", c1, c2, j - i);
+        if last_index < index {
+            distance += index - last_index;
+        } else {
+            distance += pattern_length - last_index;
+            distance += index;
         }
-    }
 
-    let mut distance: usize = 0;
-
-    for pair in cmds.windows(2) {
-        distance += distance_map.get(&(pair[0], pair[1])).unwrap();
-    }
+        last_index = index;
+    });
 
     println!("Day 2 Part 1: {}", distance);
 }
 
 fn part2() {
-    let mut cmds_counter: HashMap<char, usize> = HashMap::new();
+    // Ordered by longest distance between waypoints
+    let pattern = ['r', 'v', 'b', 'g', 'y', 'o'];
 
-    // Starting location
-    *cmds_counter.entry('r').or_default() += 1;
+    let mut char_counter_map: HashMap<char, usize> = HashMap::new();
+
+    // Starting point
+    char_counter_map.insert('r', 1);
 
     INPUT.lines().flat_map(|line| line.chars()).for_each(|c| {
-        *cmds_counter.entry(c).or_default() += 1;
+        *char_counter_map.entry(c).or_insert(0) += 1;
     });
 
-    let mut cmds: Vec<char> = Vec::new();
-    let pattern = "rvbgyo";
+    // Sums all distances traveled between two identical waypoints
+    let mut distance = char_counter_map
+        .values()
+        .fold(0, |acc, x| acc + ((x - 1) * pattern.len()));
 
-    for (_, c) in pattern.chars().enumerate() {
-        if let Some(count) = cmds_counter.get(&c) {
-            cmds.resize(cmds.len() + count, c);
+    // Sums all distances between unique waypoints
+    let start = 0;
+    let end = pattern.len() - 1;
+    for i in start..end {
+        let p1 = pattern[i];
+        if char_counter_map.contains_key(&p1) {
+            let mut next_distance = pattern.len();
+            for j in i + 1..pattern.len() {
+                let p2 = pattern[j];
+                next_distance -= 1;
+
+                if char_counter_map.contains_key(&p2) {
+                    distance += next_distance;
+                    break;
+                }
+            }
         }
     }
 
-    let mut distance_map: HashMap<(char, char), usize> = HashMap::new();
-
-    let waypoints: Vec<char> = "roygbvroygbvroygbv".chars().collect();
-
-    for i in 0..=6 {
-        let start = i + 1;
-        let end = i + 6;
-        for j in start..=end {
-            let wp1 = waypoints[i];
-            let wp2 = waypoints[j];
-            distance_map.insert((wp1, wp2), j - i);
-            //println!("({}, {}) -> {}", c1, c2, j - i);
-        }
-    }
-
-    let mut distance: usize = 0;
-
-    for pair in cmds.windows(2) {
-        distance += distance_map.get(&(pair[0], pair[1])).unwrap();
-    }
-
-    println!("Day 2 Part 2: {}", distance);
+    println!("Day 2 Part 1: {}", distance);
 }
